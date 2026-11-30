@@ -6,7 +6,6 @@
  */
 import { chromium } from "playwright-core";
 import http from "node:http";
-import { pathToFileURL } from "node:url";
 
 const base = (process.argv[2] || "http://127.0.0.1:8765").replace(/\/$/, "");
 const results = [];
@@ -151,6 +150,22 @@ async function main() {
   await attach(pageM);
   await pageM.goto(base + "/site/", { waitUntil: "networkidle" });
   record("RWD-01", (await pageM.locator(".proto-banner").count()) > 0, "banner visible at 360px");
+
+  await pageM.emulateMedia({ media: "print" });
+  const coverPrint = await pageM.evaluate(() => {
+    const slide = document.querySelector(".slide.cover");
+    const style = getComputedStyle(slide, "::before");
+    return { color: style.color, content: style.content, bg: getComputedStyle(slide).backgroundColor };
+  });
+  record(
+    "PRINT-01",
+    coverPrint.content.includes("概念原型／模擬資料") && coverPrint.color === "rgb(139, 41, 66)",
+    `cover print label color=${coverPrint.color} bg=${coverPrint.bg} content=${coverPrint.content}`
+  );
+
+  await page2.emulateMedia({ media: "print" });
+  const gwPrint = await page2.evaluate(() => getComputedStyle(document.querySelector(".gw-body"), "::before").content);
+  record("PRINT-02", gwPrint.includes("概念原型／模擬資料"), `gateway print label=${gwPrint}`);
 
   record("CONSOLE-01", errors.length === 0, errors.length ? errors.join(" | ") : "0 page/console errors");
   const badExt = extReq.filter((u) => !/hkiac\.org|legco\.gov\.hk|info\.gov\.hk|wipo\.int/.test(u));

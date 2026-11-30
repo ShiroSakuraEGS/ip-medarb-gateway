@@ -38,7 +38,9 @@ python3 -m http.server 8080
 
 公開網址：https://shirosakuraegs.github.io/ip-medarb-gateway/
 
-現況是從分支以 GitHub Pages／Jekyll 發佈整個倉庫（不是把 `site/` 當作站台根目錄）。因此倉庫根目錄提供 `index.html` 與 `gateway.html` 導向 `site/`，合併後根網址應可進入簡報，`/gateway.html` 應可進入通道示範。直接路徑 `/site/` 與 `/site/gateway.html` 仍然可用。
+現況是從分支以 GitHub Pages／Jekyll 3.10 發佈整個倉庫（不是把 `site/` 當作站台根目錄）。根目錄的 `index.html` 與 `gateway.html` 沒有 YAML front matter，Jekyll 會當靜態檔原樣複製；目錄裡已經有 `index.html` 時，不會再把 README 編成首頁。合併後根網址應進入簡報，`/gateway.html` 應進入通道示範。`/site/` 與 `/site/gateway.html` 仍然可用。
+
+沒有加 `.nojekyll`。現有 Jekyll 建置已原樣發佈 `site/`（包含 `site/vendor/chart.umd.min.js`），也會把 `docs/` 的 Markdown 編成 HTML。這份靜態簡報不需要關掉 Jekyll；加上 `.nojekyll` 會讓 `/docs/*.html` 消失。
 
 倉庫內仍保留 `.github/workflows/deploy-pages.yml`（設計為只上傳 `site/`）。若日後要把 Pages Source 改為 GitHub Actions，須由創辦人自行變更設定；**本文件對應的變更不會改 Pages 或倉庫設定，也不會自行合併。**
 
@@ -52,8 +54,10 @@ python3 -m http.server 8080
 | `docs/04_ARCHITECTURE.md` | 架構說明（原文以 `prototype/` 為推送單位；本倉庫對應目錄是 `site/`） |
 | `docs/05_TASKS.md` | 任務與里程碑 |
 | `docs/06_TEST_REPORT.md` | 交付前本機測試報告（43 項通過） |
+| `docs/07_TEST_REPORT-v1.1.md` | v1.1 根入口、標示與協作空間的本機檢查 |
 | `docs/FACTCHECK.md` | 數據核對 |
 | `docs/PROJECT_CARD.md` | 專案卡 |
+| `tests/local-check.mjs` | v1.1 本機檢查腳本 |
 | `docs/test-results.json` | 自動化結果 |
 | `docs/screenshots/` | 代表性截圖：封面、第 4 頁已公布數據、第 5 頁非官方推算、通道成功路徑、手機封面 |
 
