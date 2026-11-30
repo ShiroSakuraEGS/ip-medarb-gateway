@@ -17,6 +17,8 @@
   --font: "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Microsoft JhengHei", "Source Han Sans TC", sans-serif;
   --mono: "SFMono-Regular", Menlo, Consolas, monospace;
   --top: 56px;
+  --banner: 36px;
+  --chrome: calc(var(--top) + var(--banner));
   --bot: 64px;
 }
 * { box-sizing: border-box; }
@@ -43,12 +45,24 @@ button, input, select, textarea { font-family: inherit; }
 .top-links a { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.25); }
 .top-links a[aria-current="page"], .top-links a:hover { background: rgba(196,163,90,.25); border-color: var(--gold); }
 
+/* Persistent prototype label */
+.proto-banner {
+  position: fixed; top: var(--top); left: 0; right: 0;
+  height: var(--banner); z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 12px; box-sizing: border-box;
+  background: #6e1f35; color: #fff;
+  font-size: 12px; font-weight: 650; letter-spacing: 0.04em;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.proto-banner strong { font-weight: 700; }
+
 /* Deck */
 .deck { background: var(--cream); min-height: 100dvh; }
-.slides { padding: var(--top) 0 var(--bot); }
+.slides { padding: var(--chrome) 0 var(--bot); }
 .slide {
   display: none;
-  min-height: calc(100dvh - var(--top) - var(--bot));
+  min-height: calc(100dvh - var(--chrome) - var(--bot));
   padding: 28px 40px 20px;
   background: var(--cream);
 }
@@ -137,7 +151,7 @@ ul.clean li { margin: 0 0 4px; }
 .legal li { font-size: 13px; margin-bottom: 6px; }
 
 /* Gateway */
-.gw-body { background: var(--cream); min-height: 100dvh; padding: calc(var(--top) + 24px) 20px 40px; }
+.gw-body { background: var(--cream); min-height: 100dvh; padding: calc(var(--chrome) + 24px) 20px 40px; }
 .gw-wrap { max-width: 880px; margin: 0 auto; }
 .steps { display: flex; gap: 6px; margin: 0 0 20px; flex-wrap: wrap; }
 .steps span {
@@ -165,18 +179,38 @@ input[type="text"], select, textarea {
 .expert.selected { border-color: var(--navy); }
 .actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
+
+/* Collaboration space mock */
+.collab-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 12px; margin-top: 14px; }
+.file-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; background: #fff; }
+.file-row .perm { font-size: 11px; font-weight: 650; color: var(--teal); white-space: nowrap; }
+.meet-box { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; background: var(--teal-soft); }
+.meet-box.on { border-style: solid; border-color: var(--teal); }
+.progress-list { margin: 0; padding: 0; list-style: none; }
+.progress-list li { font-size: 13px; padding: 6px 0 6px 22px; position: relative; color: var(--muted); }
+.progress-list li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: #cfc6b8; }
+.progress-list li.done { color: var(--ink); }
+.progress-list li.done::before { background: var(--teal); }
+.progress-list li.now { color: var(--navy); font-weight: 650; }
+.progress-list li.now::before { background: var(--gold); }
+
 @media (max-width: 800px) {
   .slide { padding: 20px 16px 16px; }
   .grid-2, .grid-3, .grid-4, .branch, .modes, .parties { grid-template-columns: 1fr; }
   .chart-wrap { height: 220px; }
   .brand span { display: none; }
+  .proto-banner { font-size: 11px; white-space: normal; height: auto; min-height: var(--banner); padding: 6px 10px; }
+  .collab-grid { grid-template-columns: 1fr; }
+  .file-row { flex-direction: column; }
   h1 { font-size: 26px; }
   h2 { font-size: 20px; }
 }
 @media print {
-  :root { --top: 0px; --bot: 0px; }
+  :root { --top: 0px; --banner: 0px; --bot: 0px; }
   body, .deck { background: #fff; }
-  .topbar, .nav, .skip, .no-print { display: none !important; }
+  .topbar, .proto-banner, .nav, .skip, .no-print { display: none !important; }
+  .slide::before { content: "概念原型／模擬資料"; display: block; font-size: 10px; font-weight: 650; color: #8b2942; margin: 0 0 8px; letter-spacing: 0.04em; }
+  .slide.cover::before { color: #e8d5a3; }
   .slides { padding: 0; }
   .slide, .slide.active {
     display: flex !important;
