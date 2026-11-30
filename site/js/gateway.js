@@ -7,7 +7,7 @@
     partyB: false
   };
 
-  const steps = ["選擇模式", "一鍵申請", "雙方確認", "專家配對", "程序銜接", "結果"];
+  const steps = ["選擇模式", "一鍵申請", "雙方確認", "專家配對", "協作空間", "程序銜接", "結果"];
   const modes = {
     A: { title: "模式 A｜仲裁前調解（Mediation First）", blurb: "爭議尚未正式進入仲裁前，先安排調解；若未能和解，才進入仲裁。" },
     B: { title: "模式 B｜仲裁中轉調解（Arbitration to Mediation）", blurb: "已進入仲裁程序，經雙方同意後申請暫停或調整，轉入調解。" },
@@ -46,8 +46,9 @@
       case 1: return viewApply();
       case 2: return viewConsent();
       case 3: return viewMatch();
-      case 4: return viewLink();
-      case 5: return viewResult();
+      case 4: return viewCollab();
+      case 5: return viewLink();
+      case 6: return viewResult();
       default: return "";
     }
   }
@@ -90,7 +91,7 @@
           <label class="field">語言</label>
           <input type="text" value="中文、英文" readonly>
           <label class="field">現處階段</label>
-          <input type="text" value="${state.mode === "A" ? "尚未進入仲裁（示範）" : state.mode === "B" ? "仲裁進行中｜HKIAC 示範編號 arb-0000" : "調解進行中，預先設定回歸仲裁條款（示範）"}" readonly>
+          <input type="text" value="${state.mode === "A" ? "尚未進入仲裁（示範）" : state.mode === "B" ? "仲裁進行中｜示範編號 DEMO-ARB-0000" : "調解進行中，預先設定回歸仲裁條款（示範）"}" readonly>
         </div>
       </div>
       <div class="actions">
@@ -146,7 +147,65 @@
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="back">返回</button>
-        <button type="button" class="btn" id="next" ${state.expert ? "" : "disabled"}>確認配對並進入程序銜接</button>
+        <button type="button" class="btn" id="next" ${state.expert ? "" : "disabled"}>確認配對並進入協作空間</button>
+      </div>`;
+  }
+
+
+  function viewCollab() {
+    const meetingOn = !!state.demoMeeting;
+    return `
+      <span class="badge badge-demo">概念原型／模擬資料｜非真實檔案室或視訊服務</span>
+      <h2>安全協作空間（介面示意）</h2>
+      <p class="lede">此頁只示範權限文件室、會議入口與進度檢視。沒有真實檔案上傳、視訊連線或身分驗證，亦不會收集或送出任何資料。</p>
+      <div class="collab-grid">
+        <div>
+          <h3>示範文件室（虛構檔案）</h3>
+          <p class="small muted">以下檔名與權限皆為模擬資料，不可下載真實文件。</p>
+          <div class="file-row">
+            <div>
+              <strong>爭議摘要（示範）</strong>
+              <div class="small muted">DEMO-FILE-01　｜　產生式 AI 訓練資料授權爭議摘要</div>
+            </div>
+            <span class="perm">權限：雙方可見</span>
+          </div>
+          <div class="file-row">
+            <div>
+              <strong>授權條款草稿（示範）</strong>
+              <div class="small muted">DEMO-FILE-02　｜　僅供調解討論，非正式契約</div>
+            </div>
+            <span class="perm">權限：雙方與調解員</span>
+          </div>
+          <div class="file-row">
+            <div>
+              <strong>技術說明備忘（示範）</strong>
+              <div class="small muted">DEMO-FILE-03　｜　不包含真實商業秘密</div>
+            </div>
+            <span class="perm">權限：申請方與調解員</span>
+          </div>
+        </div>
+        <div>
+          <h3>示範會議與進度</h3>
+          <div class="meet-box ${meetingOn ? "on" : ""}" id="meet-box">
+            <p class="small"><strong>線上會議入口（示意）</strong></p>
+            <p class="small muted">未連接任何真實視訊服務。按鍵只切換本頁示範狀態。</p>
+            <div class="actions" style="margin-top:10px">
+              <button type="button" class="btn ${meetingOn ? "ghost" : ""}" id="toggle-meet">${meetingOn ? "離開示範會議室" : "進入示範會議室"}</button>
+            </div>
+            <p class="small" style="margin-top:8px">${meetingOn ? "目前顯示為「已進入示範室」（模擬狀態，沒有實際通話）。" : "目前尚未進入示範室。"}</p>
+          </div>
+          <ol class="progress-list" style="margin-top:14px">
+            <li class="done">示範申請已提交</li>
+            <li class="done">雙方已確認同意轉入調解</li>
+            <li class="done">示範專家已配對</li>
+            <li class="now">協作空間示意（本頁）</li>
+            <li>程序銜接與結果（下一步）</li>
+          </ol>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="back">返回</button>
+        <button type="button" class="btn" id="next">進入程序銜接</button>
       </div>`;
   }
 
@@ -207,6 +266,7 @@
     state.partyA = false;
     state.partyB = false;
     state.outcome = null;
+    state.demoMeeting = false;
     draw();
   }
 
@@ -230,13 +290,15 @@
     if (next) next.addEventListener("click", () => go(state.step + 1));
     if (back) back.addEventListener("click", () => go(state.step - 1));
     const refuse = root.querySelector("#refuse");
-    if (refuse) refuse.addEventListener("click", () => { state.outcome = "refused"; state.step = 5; draw(); });
+    if (refuse) refuse.addEventListener("click", () => { state.outcome = "refused"; state.step = 6; draw(); });
     const ok = root.querySelector("#ok");
     const fail = root.querySelector("#fail");
-    if (ok) ok.addEventListener("click", () => { state.outcome = "success"; state.step = 5; draw(); });
-    if (fail) fail.addEventListener("click", () => { state.outcome = "fail"; state.step = 5; draw(); });
+    if (ok) ok.addEventListener("click", () => { state.outcome = "success"; state.step = 6; draw(); });
+    if (fail) fail.addEventListener("click", () => { state.outcome = "fail"; state.step = 6; draw(); });
     const restart = root.querySelector("#restart");
     if (restart) restart.addEventListener("click", reset);
+    const meet = root.querySelector("#toggle-meet");
+    if (meet) meet.addEventListener("click", () => { state.demoMeeting = !state.demoMeeting; draw(); });
   }
 
   draw();
